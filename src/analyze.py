@@ -849,7 +849,9 @@ def make_charts(ue_24h, ue_city, be_city, nov_df, weekly_all, fc_df, dow_profile
     ax2.set_ylabel("Change in Day Orders (Post − Pre)", fontsize=9)
     ax2.set_title("Within-User Change (DiD) by Night Frequency", fontsize=10.5, fontweight="bold", color=NAVY)
     for bar, v in zip(b2, bt["avg_change_day_orders"]):
-        ax2.text(bar.get_x() + bar.get_width()/2, v + (0.04 if v >= 0 else -0.08), f"{v:+.2f}", ha="center", fontsize=8.5, fontweight="bold")
+        ax2.text(bar.get_x() + bar.get_width()/2, v + (0.008 if v >= 0 else -0.014), f"{v:+.2f}",
+                 ha="center", va="bottom" if v >= 0 else "top", fontsize=8.5, fontweight="bold")
+    ax2.set_ylim(-0.07, 0.125)
     fig.suptitle("Bonus: Do Night Users Order More During the Day? (Selection vs. Real Change)", fontsize=12, fontweight="bold", color=NAVY, y=1.02)
     fig.tight_layout()
     fig.savefig(OUT_CHARTS / "05_bonus_day_spillover.png", dpi=180, bbox_inches="tight")
