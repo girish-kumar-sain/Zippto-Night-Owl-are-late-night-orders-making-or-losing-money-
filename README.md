@@ -3,6 +3,12 @@
 India AI Open — Round 2, Data Analyst (Build).  
 End-to-end analysis settling the **CFO vs. Growth** debate over Zippto's midnight-to-4 AM delivery pilot (4 cities, 16 weeks, 340,249 raw order rows).
 
+**Live Links**
+- **Interactive Dashboard (Streamlit):** https://8nj4czvbyzyfcmykxjz55q.streamlit.app/
+- **1-Page CFO Memo (PDF):** [reports/Zippto_Night_Owl_CFO_Memo.pdf](https://github.com/girish-kumar-sain/Zippto-Night-Owl-are-late-night-orders-making-or-losing-money-/blob/main/reports/Zippto_Night_Owl_CFO_Memo.pdf)
+- **Full Report (PDF):** [reports/Zippto_Night_Owl_Full_Report.pdf](https://github.com/girish-kumar-sain/Zippto-Night-Owl-are-late-night-orders-making-or-losing-money-/blob/main/reports/Zippto_Night_Owl_Full_Report.pdf)
+- **Repository:** https://github.com/girish-kumar-sain/Zippto-Night-Owl-are-late-night-orders-making-or-losing-money-
+
 ## Executive Verdict
 
 **Conditional Keep — End Free Delivery & Consolidate Low-Density Hubs.**
@@ -17,7 +23,7 @@ End-to-end analysis settling the **CFO vs. Growth** debate over Zippto's midnigh
 | :--- | :--- |
 | **1-Page CFO Decision Memo (PDF & MD)** | [reports/Zippto_Night_Owl_CFO_Memo.pdf](reports/Zippto_Night_Owl_CFO_Memo.pdf) · [reports/CFO_MEMO.md](reports/CFO_MEMO.md) |
 | **Full Analysis Report (PDF)** | [reports/Zippto_Night_Owl_Full_Report.pdf](reports/Zippto_Night_Owl_Full_Report.pdf) |
-| **Interactive Dashboard (+ Ask the Data chat)** | [app.py](app.py) (Streamlit + Plotly + DuckDB) |
+| **Interactive Dashboard (+ Ask the Data chat)** | [Live App (Streamlit)](https://8nj4czvbyzyfcmykxjz55q.streamlit.app/) · [app.py](app.py) |
 | **Reproducible DuckDB SQL** | [sql/01_cleaning_and_schema.sql](sql/01_cleaning_and_schema.sql) · [sql/02_twelve_questions.sql](sql/02_twelve_questions.sql) · [sql/03_unit_economics.sql](sql/03_unit_economics.sql) · [sql/04_experiment_analysis.sql](sql/04_experiment_analysis.sql) · [sql/05_bonus_spillover.sql](sql/05_bonus_spillover.sql) |
 | **ETL, Analytics & Report Scripts** | [src/pipeline.py](src/pipeline.py) · [src/analyze.py](src/analyze.py) · [src/ask_data.py](src/ask_data.py) · [src/generate_reports.py](src/generate_reports.py) |
 | **Generated Tables & Charts** | `outputs/tables/` · `outputs/charts/` |

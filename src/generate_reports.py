@@ -120,9 +120,10 @@ def build_cfo_memo(st):
     story.append(Spacer(1, 5))
 
     meta = Paragraph(
-        "<b>TO:</b> Chief Financial Officer, VP Growth &nbsp;&nbsp; <b>FROM:</b> Data Analytics &nbsp;&nbsp; "
-        "<b>RE:</b> Should Zippto Keep, Fix, or Shut Down Midnight Delivery? (W9–W16, 29,343 Night Orders)",
-        ParagraphStyle("meta", fontName="Helvetica", fontSize=7.9, textColor=C_SLATE, spaceAfter=4),
+        "<b>TO:</b> CFO, VP Growth &nbsp;|&nbsp; <b>FROM:</b> Data Analytics &nbsp;|&nbsp; "
+        "<b>LIVE DASHBOARD:</b> <a href='https://8nj4czvbyzyfcmykxjz55q.streamlit.app/' color='#4338CA'><u>8nj4czvbyzyfcmykxjz55q.streamlit.app</u></a> &nbsp;|&nbsp; "
+        "<b>REPO:</b> <a href='https://github.com/girish-kumar-sain/Zippto-Night-Owl-are-late-night-orders-making-or-losing-money-' color='#4338CA'><u>GitHub</u></a>",
+        ParagraphStyle("meta", fontName="Helvetica", fontSize=7.4, textColor=C_SLATE, spaceAfter=3.5),
     )
     story.append(meta)
 
@@ -257,7 +258,9 @@ def build_full_report(st):
     story.append(Paragraph(
         "Settling the CFO vs. Growth debate with cleaned SQL pipelines, store-night unit economics, "
         "causal A/B experimentation, spillover testing, and 4-week demand forecasting.<br/>"
-        "<b>Data Window:</b> 3 Aug – 22 Nov 2026 (16 weeks, IST)  |  <b>Launch:</b> 28 Sep 2026 (Week 9)  |  <b>Cities:</b> Bengaluru, Mumbai, Gurugram, Hyderabad",
+        "<b>Data Window:</b> 3 Aug – 22 Nov 2026 (16 weeks, IST)  |  <b>Launch:</b> 28 Sep 2026 (Week 9)  |  <b>Cities:</b> Bengaluru, Mumbai, Gurugram, Hyderabad<br/>"
+        "<b>Live Dashboard:</b> <a href='https://8nj4czvbyzyfcmykxjz55q.streamlit.app/' color='#4338CA'><u>https://8nj4czvbyzyfcmykxjz55q.streamlit.app/</u></a>  |  "
+        "<b>GitHub Repo:</b> <a href='https://github.com/girish-kumar-sain/Zippto-Night-Owl-are-late-night-orders-making-or-losing-money-' color='#4338CA'><u>Zippto Night Owl</u></a>",
         st["subtitle"],
     ))
     story.append(Spacer(1, 4))
@@ -513,7 +516,9 @@ def build_full_report(st):
         "(2) <i>Short horizon &amp; seasonality:</i> only 8 weeks in one season (no festive/monsoon holdout). "
         "(3) <i>Metric mismatch:</i> measuring order lift alone hides the −Rs. 24.73/order subsidy and the −4.26 pp/wk novelty collapse. "
         "(4) <i>No customer-level fee elasticity beyond Rs. 0 vs Rs. 25:</i> Rs. 35 or MOV threshold tests are needed next.<br/>"
-        "<b>• Reproducibility:</b> Run <code>python src/pipeline.py &amp;&amp; python src/analyze.py &amp;&amp; python src/generate_reports.py</code> then <code>streamlit run app.py</code>.",
+        "<b>• Reproducibility &amp; Links:</b> Run <code>python src/pipeline.py &amp;&amp; python src/analyze.py &amp;&amp; python src/generate_reports.py</code> then <code>streamlit run app.py</code>.<br/>"
+        "<b>• Live Dashboard:</b> <a href='https://8nj4czvbyzyfcmykxjz55q.streamlit.app/' color='#4338CA'><u>https://8nj4czvbyzyfcmykxjz55q.streamlit.app/</u></a> &nbsp;|&nbsp; "
+        "<b>Source Code:</b> <a href='https://github.com/girish-kumar-sain/Zippto-Night-Owl-are-late-night-orders-making-or-losing-money-' color='#4338CA'><u>GitHub Repository</u></a>",
         st["body"],
     ))
 
