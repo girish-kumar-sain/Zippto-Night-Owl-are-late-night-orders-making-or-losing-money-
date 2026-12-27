@@ -1,7 +1,10 @@
+# Streamlit native theme configuration (.streamlit/config.toml).
+# Setting base = "dark" tells Streamlit's built-in widgets (sliders, multiselects,
+# radio buttons, dataframes, expanders) to render with dark surfaces automatically.
 [theme]
-base = "light"
-primaryColor = "#7C3AED"
-backgroundColor = "#FAF8FF"
-secondaryBackgroundColor = "#FFFFFF"
-textColor = "#18181B"
-font = "sans serif"
+base = "dark"
+primaryColor = "#8B5CF6"            # Accent color for active sliders, radio dots, and focus rings
+backgroundColor = "#111216"         # Main app page canvas (warm charcoal, easier on eyes than pure #000)
+secondaryBackgroundColor = "#181A20" # Sidebar and input control background surface
+textColor = "#F3F4F6"               # High-contrast off-white body text
+font = "sans serif"                 # Clean default fallback while custom Google Fonts load
