@@ -1,9 +1,8 @@
 """
-Zippto Night Owl — Interactive Executive Dashboard (Streamlit + Plotly + DuckDB).
+Zippto Night Owl — Analytics Dashboard (Streamlit + Plotly + DuckDB).
 
-Gen-Z Midnight Owl aesthetic: obsidian aura mesh background, glassmorphic floating
-KPI bento tiles, electric neon accents, dark-blended Plotly charts, full M1–M5 views,
-Bonus Spillover & 4W Forecast, and Bonus 'Ask the Data' chat.
+Covers M1–M5, Bonus Spillover & 4-week Forecast, and 'Ask the Data' SQL chat.
+Designed in a clean, calm editorial BI style for executive review.
 """
 from __future__ import annotations
 
@@ -21,386 +20,297 @@ PROC = ROOT / "data" / "processed"
 TABLES = ROOT / "outputs" / "tables"
 
 st.set_page_config(
-    page_title="Zippto Night Owl 🦉 — Midnight Analytics",
-    page_icon="🦉",
+    page_title="Zippto Night Owl — Analytics Review",
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
 # ------------------------------------------------------------------
-# Gen-Z Neon Palette & Plotly Helper
+# Restrained Editorial Palette (inspired by FT / Stripe / Blinkit BI)
 # ------------------------------------------------------------------
-NEON_CYAN = "#22D3EE"
-NEON_VIOLET = "#A855F7"
-NEON_LIME = "#CCFF00"
-NEON_PINK = "#FF4D8D"
-NEON_AMBER = "#FBBF24"
-NEON_TEXT = "#E4E4E7"
-NEON_MUTED = "#94A3B8"
-NEON_GRID = "rgba(148, 163, 184, 0.12)"
+INK = "#111827"
+MUTED = "#6B7280"
+TEAL = "#0F766E"
+SLATE = "#475569"
+SLATE_LIGHT = "#94A3B8"
+RED = "#B91C1C"
+AMBER = "#B45309"
+GRID = "#ECEBE6"
+BORDER = "#E5E7EB"
 
 
-def style_fig(fig: go.Figure, height: int = 355) -> go.Figure:
+def style_fig(fig: go.Figure, height: int = 350) -> go.Figure:
     fig.update_layout(
-        template="plotly_dark",
+        template="plotly_white",
         height=height,
-        paper_bgcolor="rgba(16, 18, 40, 0.55)",
-        plot_bgcolor="rgba(0, 0, 0, 0)",
-        font=dict(family="Space Grotesk, Inter, sans-serif", color=NEON_TEXT, size=12),
-        title_font=dict(size=15, color="#FFFFFF", family="Space Grotesk, Inter, sans-serif"),
-        margin=dict(l=18, r=18, t=52, b=22),
+        paper_bgcolor="#FFFFFF",
+        plot_bgcolor="#FFFFFF",
+        font=dict(family="Inter, -apple-system, BlinkMacSystemFont, sans-serif", color=INK, size=12),
+        title_font=dict(size=14, color=INK, family="Inter, -apple-system, BlinkMacSystemFont, sans-serif"),
+        margin=dict(l=16, r=16, t=48, b=24),
         legend=dict(
-            bgcolor="rgba(7, 8, 22, 0.45)",
-            bordercolor="rgba(168, 85, 247, 0.25)",
-            borderwidth=1,
-            font=dict(size=11),
+            orientation="h",
+            yanchor="bottom",
+            y=1.02,
+            xanchor="right",
+            x=1,
+            bgcolor="rgba(255,255,255,0)",
+            font=dict(size=11, color=SLATE),
         ),
-        xaxis=dict(gridcolor=NEON_GRID, zerolinecolor="rgba(255,255,255,0.16)"),
-        yaxis=dict(gridcolor=NEON_GRID, zerolinecolor="rgba(255,255,255,0.16)"),
-        hoverlabel=dict(bgcolor="#0F1029", bordercolor=NEON_VIOLET, font_color="#FFFFFF"),
+        xaxis=dict(showgrid=False, linecolor=BORDER, tickfont=dict(color=SLATE)),
+        yaxis=dict(gridcolor=GRID, linecolor="rgba(0,0,0,0)", zerolinecolor="#CBD5E1", tickfont=dict(color=SLATE)),
+        hoverlabel=dict(bgcolor="#111827", bordercolor="#111827", font_color="#FFFFFF"),
     )
     return fig
 
 
 # ------------------------------------------------------------------
-# Gen-Z Aesthetic CSS: Aurora Mesh, Glassmorphism & Floating Tiles
+# Clean Editorial CSS (calm paper surface, crisp hairline cards)
 # ------------------------------------------------------------------
 st.markdown(
     """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap');
 
-:root {
-    --bg: #070816;
-    --glass: rgba(18, 20, 44, 0.58);
-    --glass-strong: rgba(22, 24, 54, 0.78);
-    --border: rgba(168, 85, 247, 0.28);
-    --cyan: #22D3EE;
-    --violet: #A855F7;
-    --lime: #CCFF00;
-    --pink: #FF4D8D;
-    --txt: #F4F4F5;
-    --muted: #A1A1AA;
-}
-
-/* Global canvas with animated aurora mesh blobs */
 .stApp {
-    background:
-        radial-gradient(620px circle at 10% 8%, rgba(168, 85, 247, 0.24), transparent 58%),
-        radial-gradient(560px circle at 88% 12%, rgba(34, 211, 238, 0.19), transparent 56%),
-        radial-gradient(680px circle at 78% 84%, rgba(255, 77, 141, 0.16), transparent 60%),
-        radial-gradient(500px circle at 18% 86%, rgba(204, 255, 0, 0.08), transparent 58%),
-        linear-gradient(160deg, #070816 0%, #0B0D24 52%, #070816 100%) !important;
-    font-family: 'Space Grotesk', sans-serif !important;
-    color: var(--txt);
+    background-color: #F7F6F2 !important;
+    color: #111827;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
 }
 
-/* Hide default top Streamlit chrome softly */
-header[data-testid="stHeader"] { background: rgba(7, 8, 22, 0.45) !important; backdrop-filter: blur(10px); }
+header[data-testid="stHeader"] {
+    background-color: rgba(247, 246, 242, 0.92) !important;
+    border-bottom: 1px solid #E5E7EB;
+}
 
-.block-container { padding-top: 1.2rem; padding-bottom: 2.5rem; max-width: 1420px; }
+.block-container {
+    padding-top: 1.4rem;
+    padding-bottom: 2.5rem;
+    max-width: 1380px;
+}
 
-/* Sidebar frosted glass */
+/* Clean white sidebar */
 section[data-testid="stSidebar"] {
-    background: linear-gradient(180deg, rgba(13, 15, 36, 0.90) 0%, rgba(7, 8, 22, 0.94) 100%) !important;
-    border-right: 1px solid rgba(168, 85, 247, 0.22);
-    backdrop-filter: blur(20px);
+    background-color: #FFFFFF !important;
+    border-right: 1px solid #E5E7EB;
 }
 section[data-testid="stSidebar"] h2 {
-    font-family: 'Space Grotesk', sans-serif;
-    background: linear-gradient(90deg, #CCFF00, #22D3EE, #A855F7);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+    font-family: 'Inter', sans-serif;
+    font-size: 1.12rem;
     font-weight: 700;
-    letter-spacing: -0.02em;
-}
-/* Pill multiselect tags */
-span[data-baseweb="tag"] {
-    background: linear-gradient(135deg, rgba(168, 85, 247, 0.35), rgba(34, 211, 238, 0.25)) !important;
-    border: 1px solid rgba(168, 85, 247, 0.55) !important;
-    border-radius: 999px !important;
-    color: #FFFFFF !important;
+    color: #111827;
+    letter-spacing: -0.015em;
+    margin-bottom: 0.15rem;
 }
 
-/* Floating keyframes */
-@keyframes floatY {
-    0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-7px); }
+/* Page header */
+.page-eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    color: #6B7280;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 4px;
 }
-@keyframes floatHero {
-    0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-4px); }
-}
-@keyframes pulseDot {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(204, 255, 0, 0.75); }
-    50% { box-shadow: 0 0 0 8px rgba(204, 255, 0, 0); }
-}
-
-/* Hero Banner (floating glass card) */
-.hero-wrap {
-    position: relative;
-    padding: 20px 26px 18px 26px;
-    border-radius: 22px;
-    background: linear-gradient(135deg, rgba(24, 20, 58, 0.72) 0%, rgba(12, 24, 48, 0.68) 55%, rgba(44, 15, 42, 0.58) 100%);
-    border: 1px solid rgba(168, 85, 247, 0.36);
-    backdrop-filter: blur(22px);
-    -webkit-backdrop-filter: blur(22px);
-    box-shadow: 0 20px 55px rgba(0, 0, 0, 0.52), 0 0 38px rgba(168, 85, 247, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-    margin-bottom: 1.15rem;
-    animation: floatHero 7s ease-in-out infinite;
-    overflow: hidden;
-}
-.hero-pill-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
-.live-pill {
-    display: inline-flex; align-items: center; gap: 7px;
-    padding: 4px 12px; border-radius: 999px;
-    background: rgba(204, 255, 0, 0.12);
-    border: 1px solid rgba(204, 255, 0, 0.55);
-    color: #CCFF00; font-family: 'JetBrains Mono', monospace;
-    font-size: 0.70rem; font-weight: 700; letter-spacing: 0.06em;
-}
-.live-dot {
-    width: 7px; height: 7px; border-radius: 50%;
-    background: #CCFF00; animation: pulseDot 2s infinite;
-}
-.vibe-pill {
-    padding: 4px 11px; border-radius: 999px;
-    background: rgba(34, 211, 238, 0.12);
-    border: 1px solid rgba(34, 211, 238, 0.42);
-    color: #67E8F9; font-family: 'JetBrains Mono', monospace;
-    font-size: 0.68rem; font-weight: 600;
-}
-.hero-title {
-    margin: 2px 0 4px 0;
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 2.15rem;
+.page-title {
+    font-family: 'Inter', sans-serif;
+    font-size: 1.85rem;
     font-weight: 700;
-    line-height: 1.12;
-    letter-spacing: -0.03em;
-    background: linear-gradient(92deg, #FFFFFF 0%, #67E8F9 42%, #C084FC 76%, #FF6FA5 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+    color: #111827;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+    margin: 0 0 6px 0;
 }
-.hero-sub {
-    margin: 0; font-size: 0.90rem; color: #CBD5E1; line-height: 1.48; max-width: 1080px;
+.page-lead {
+    font-size: 0.94rem;
+    color: #4B5563;
+    line-height: 1.5;
+    margin: 0 0 14px 0;
+    max-width: 980px;
 }
-.hero-sub b { color: #FFFFFF; }
-.verdict-chip {
-    display: inline-block; margin-top: 10px;
-    padding: 6px 14px; border-radius: 12px;
-    background: rgba(16, 185, 129, 0.14);
-    border: 1px solid rgba(52, 211, 153, 0.48);
-    color: #6EE7B7; font-size: 0.80rem; font-weight: 600;
+.summary-strip {
+    background: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-left: 3px solid #0F766E;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.88rem;
+    color: #1F2937;
+    line-height: 1.48;
+    margin-bottom: 18px;
 }
+.summary-strip b { color: #111827; }
 
-/* Floating Bento KPI Tiles Grid */
-.kpi-grid {
+/* KPI tiles — calm, flat paper cards with gentle hover lift */
+.kpi-row {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: 13px;
-    margin: 8px 0 18px 0;
+    gap: 12px;
+    margin-bottom: 20px;
 }
-@media (max-width: 1200px) {
-    .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
-@media (max-width: 720px) {
-    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
+@media (max-width: 1200px) { .kpi-row { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 700px) { .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
-.float-tile {
-    position: relative;
-    padding: 14px 14px 13px 14px;
-    border-radius: 18px;
-    background: linear-gradient(155deg, rgba(26, 29, 62, 0.72), rgba(11, 13, 30, 0.62));
-    border: 1px solid rgba(255, 255, 255, 0.11);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.46), inset 0 1px 0 rgba(255, 255, 255, 0.10);
-    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.28s ease;
-    animation: floatY 5.6s ease-in-out infinite;
-    overflow: hidden;
+.kpi-card {
+    background: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: 10px;
+    padding: 14px 15px;
+    box-shadow: 0 1px 2px rgba(17, 24, 39, 0.04);
+    transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
 }
-.float-tile::before {
-    content: "";
-    position: absolute; top: 0; left: 0; right: 0; height: 3px;
-    background: var(--accent, linear-gradient(90deg, #A855F7, #22D3EE));
+.kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(17, 24, 39, 0.07);
+    border-color: #CBD5E1;
 }
-.float-tile:hover {
-    animation-play-state: paused;
-    transform: translateY(-11px) scale(1.03);
-    border-color: var(--glow, rgba(168, 85, 247, 0.75));
-    box-shadow: 0 22px 46px rgba(0, 0, 0, 0.62), 0 0 26px var(--glow, rgba(168, 85, 247, 0.32));
+.kpi-label {
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: #6B7280;
+    margin-bottom: 6px;
 }
-.t-d1 { animation-delay: 0.0s; --accent: linear-gradient(90deg, #22D3EE, #A855F7); --glow: rgba(34, 211, 238, 0.40); }
-.t-d2 { animation-delay: 0.45s; --accent: linear-gradient(90deg, #A855F7, #FF4D8D); --glow: rgba(168, 85, 247, 0.42); }
-.t-d3 { animation-delay: 0.90s; --accent: linear-gradient(90deg, #CCFF00, #22D3EE); --glow: rgba(204, 255, 0, 0.35); }
-.t-d4 { animation-delay: 1.35s; --accent: linear-gradient(90deg, #FF4D8D, #FBBF24); --glow: rgba(255, 77, 141, 0.42); }
-.t-d4.good { --accent: linear-gradient(90deg, #CCFF00, #10B981); --glow: rgba(16, 185, 129, 0.42); }
-.t-d5 { animation-delay: 1.80s; --accent: linear-gradient(90deg, #C084FC, #22D3EE); --glow: rgba(192, 132, 252, 0.42); }
-.t-d6 { animation-delay: 2.25s; --accent: linear-gradient(90deg, #34D399, #22D3EE); --glow: rgba(52, 211, 153, 0.40); }
-.t-d7 { animation-delay: 2.70s; --accent: linear-gradient(90deg, #FBBF24, #FF4D8D); --glow: rgba(251, 191, 36, 0.38); }
+.kpi-value {
+    font-family: 'Inter', sans-serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: #111827;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+}
+.kpi-note {
+    margin-top: 5px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.68rem;
+    color: #6B7280;
+}
+.kpi-note.pos { color: #0F766E; }
+.kpi-note.neg { color: #B91C1C; }
 
-.tile-kicker {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.64rem; font-weight: 700; letter-spacing: 0.08em;
-    color: #94A3B8; text-transform: uppercase; margin-bottom: 6px;
-}
-.tile-val {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 1.42rem; font-weight: 700; color: #FFFFFF;
-    line-height: 1.15; letter-spacing: -0.02em;
-}
-.tile-sub {
-    margin-top: 6px; font-family: 'JetBrains Mono', monospace;
-    font-size: 0.66rem; color: #CBD5E1;
-}
-.tile-sub.pos { color: #CCFF00; }
-.tile-sub.neg { color: #FF6FA5; }
-
-/* Also float native stMetric tiles inside secondary tabs */
+/* Native Streamlit metrics (used in Bonus tab) */
 div[data-testid="stMetric"] {
-    background: linear-gradient(155deg, rgba(24, 27, 58, 0.72), rgba(11, 13, 30, 0.65)) !important;
-    border: 1px solid rgba(168, 85, 247, 0.28) !important;
-    border-radius: 16px !important;
-    padding: 14px 16px !important;
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
-    backdrop-filter: blur(14px);
-    animation: floatY 6.5s ease-in-out infinite;
-    transition: transform 0.22s ease, border-color 0.22s ease;
-}
-div[data-testid="stMetric"]:hover {
-    transform: translateY(-6px);
-    border-color: rgba(34, 211, 238, 0.75) !important;
+    background: #FFFFFF !important;
+    border: 1px solid #E5E7EB !important;
+    border-radius: 10px !important;
+    padding: 13px 15px !important;
+    box-shadow: 0 1px 2px rgba(17, 24, 39, 0.04);
 }
 div[data-testid="stMetricLabel"] p {
-    font-family: 'JetBrains Mono', monospace !important;
-    font-size: 0.70rem !important; text-transform: uppercase; letter-spacing: 0.05em;
-    color: #94A3B8 !important; font-weight: 700;
+    font-size: 0.75rem !important;
+    font-weight: 500 !important;
+    color: #6B7280 !important;
 }
 div[data-testid="stMetricValue"] {
-    font-family: 'Space Grotesk', sans-serif !important;
-    font-size: 1.48rem !important; font-weight: 700 !important; color: #FFFFFF !important;
+    font-size: 1.38rem !important;
+    font-weight: 700 !important;
+    color: #111827 !important;
+    font-variant-numeric: tabular-nums;
 }
 
-/* Pill-styled Floating Tabs */
+/* Simple underline tabs */
 .stTabs [data-baseweb="tab-list"] {
-    gap: 8px;
-    background: rgba(14, 16, 36, 0.58);
-    padding: 6px;
-    border-radius: 16px;
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    backdrop-filter: blur(14px);
-    margin-bottom: 14px;
-    flex-wrap: wrap;
+    gap: 20px;
+    border-bottom: 1px solid #E5E7EB;
+    background: transparent;
+    padding: 0;
+    margin-bottom: 16px;
 }
 .stTabs [data-baseweb="tab"] {
-    border-radius: 12px !important;
-    padding: 8px 15px !important;
-    font-family: 'Space Grotesk', sans-serif !important;
-    font-size: 0.84rem !important;
-    font-weight: 600 !important;
-    color: #CBD5E1 !important;
-    border: 1px solid transparent !important;
+    padding: 8px 2px 10px 2px !important;
+    font-size: 0.88rem !important;
+    font-weight: 500 !important;
+    color: #6B7280 !important;
     background: transparent !important;
-    transition: all 0.2s ease;
+    border: none !important;
 }
-.stTabs [data-baseweb="tab"]:hover {
-    color: #FFFFFF !important;
-    background: rgba(168, 85, 247, 0.16) !important;
-}
+.stTabs [data-baseweb="tab"]:hover { color: #111827 !important; }
 .stTabs [aria-selected="true"] {
-    color: #070816 !important;
-    background: linear-gradient(135deg, #CCFF00 0%, #22D3EE 100%) !important;
-    box-shadow: 0 6px 20px rgba(34, 211, 238, 0.36) !important;
+    color: #0F766E !important;
+    font-weight: 600 !important;
+    border-bottom: 2px solid #0F766E !important;
 }
 .stTabs [data-baseweb="tab-highlight"] { display: none !important; }
 
-/* Floating glass cards around Plotly charts & Dataframes */
+/* Subtle white containers around charts and tables */
 div[data-testid="stPlotlyChart"] {
-    border-radius: 18px;
-    border: 1px solid rgba(168, 85, 247, 0.22);
-    background: rgba(13, 15, 34, 0.42);
-    padding: 4px;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.40);
-    transition: transform 0.25s ease, border-color 0.25s ease;
-}
-div[data-testid="stPlotlyChart"]:hover {
-    transform: translateY(-4px);
-    border-color: rgba(34, 211, 238, 0.55);
+    background: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: 10px;
+    padding: 6px 6px 2px 6px;
+    box-shadow: 0 1px 2px rgba(17, 24, 39, 0.03);
 }
 div[data-testid="stDataFrame"] {
-    border-radius: 14px;
-    border: 1px solid rgba(148, 163, 184, 0.20);
+    border: 1px solid #E5E7EB;
+    border-radius: 8px;
     overflow: hidden;
-    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+    background: #FFFFFF;
 }
 
-/* Quick-prompt neon buttons in Ask the Data */
-div[data-testid="stButton"] button {
-    border-radius: 999px !important;
-    border: 1px solid rgba(34, 211, 238, 0.38) !important;
-    background: rgba(18, 22, 48, 0.72) !important;
-    color: #E2E8F0 !important;
-    font-family: 'Space Grotesk', sans-serif !important;
-    font-size: 0.79rem !important;
-    transition: all 0.22s ease !important;
-}
-div[data-testid="stButton"] button:hover {
-    border-color: #CCFF00 !important;
-    color: #CCFF00 !important;
-    transform: translateY(-3px);
-    box-shadow: 0 8px 20px rgba(204, 255, 0, 0.20);
-}
-
-/* Subheaders */
-h2, h3 {
-    font-family: 'Space Grotesk', sans-serif !important;
-    letter-spacing: -0.02em;
-    color: #F8FAFC !important;
-}
-
-/* Respect reduced-motion preference */
-@media (prefers-reduced-motion: reduce) {
-    .hero-wrap, .float-tile, div[data-testid="stMetric"], .live-dot {
-        animation: none !important;
-    }
-}
-
-/* Story bento cards for mini highlights */
-.bento-row {
+/* Clean takeaway note cards */
+.notes-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px;
-    margin: 4px 0 16px 0;
+    gap: 12px;
+    margin-bottom: 16px;
 }
-@media (max-width: 900px) { .bento-row { grid-template-columns: 1fr; } }
-.bento-card {
-    padding: 16px 18px;
-    border-radius: 18px;
-    background: linear-gradient(145deg, rgba(20, 23, 50, 0.70), rgba(10, 12, 26, 0.62));
-    border: 1px solid rgba(255, 255, 255, 0.10);
-    backdrop-filter: blur(16px);
-    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.42);
-    animation: floatY 6.8s ease-in-out infinite;
-    transition: transform 0.25s ease, border-color 0.25s ease;
+@media (max-width: 900px) { .notes-grid { grid-template-columns: 1fr; } }
+.note-card {
+    background: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: 10px;
+    padding: 14px 16px;
+    box-shadow: 0 1px 2px rgba(17, 24, 39, 0.03);
 }
-.bento-card:nth-child(2) { animation-delay: 0.7s; }
-.bento-card:nth-child(3) { animation-delay: 1.4s; }
-.bento-card:hover { transform: translateY(-8px); border-color: rgba(168, 85, 247, 0.65); }
-.bento-tag {
-    font-family: 'JetBrains Mono', monospace; font-size: 0.64rem;
-    font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
-    margin-bottom: 5px;
+.note-card-head {
+    font-size: 0.72rem;
+    font-family: 'IBM Plex Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #0F766E;
+    margin-bottom: 4px;
 }
-.bento-title { font-size: 1.02rem; font-weight: 700; color: #FFFFFF; margin-bottom: 4px; }
-.bento-desc { font-size: 0.80rem; color: #CBD5E1; line-height: 1.42; }
+.note-card-title {
+    font-size: 0.96rem;
+    font-weight: 600;
+    color: #111827;
+    margin-bottom: 4px;
+}
+.note-card-body {
+    font-size: 0.83rem;
+    color: #4B5563;
+    line-height: 1.45;
+}
+
+/* Clean buttons in Ask the Data */
+div[data-testid="stButton"] button {
+    border-radius: 8px !important;
+    border: 1px solid #D1D5DB !important;
+    background: #FFFFFF !important;
+    color: #1F2937 !important;
+    font-size: 0.80rem !important;
+    font-weight: 500 !important;
+    transition: border-color 0.15s ease, background 0.15s ease !important;
+}
+div[data-testid="stButton"] button:hover {
+    border-color: #0F766E !important;
+    color: #0F766E !important;
+    background: #F0FDFA !important;
+}
+
+h2, h3 {
+    font-family: 'Inter', sans-serif !important;
+    font-weight: 600 !important;
+    color: #111827 !important;
+    letter-spacing: -0.015em;
+}
 </style>
 """,
     unsafe_allow_html=True,
 )
 
 
-@st.cache_data(show_spinner="Loading cleaned Zippto dataset...")
+@st.cache_data(show_spinner="Loading cleaned dataset...")
 def load_orders() -> pd.DataFrame:
     df = pd.read_parquet(PROC / "fact_delivered_orders.parquet")
     df["order_date_ist"] = pd.to_datetime(df["order_date_ist"])
@@ -423,37 +333,37 @@ m1_meta = load_json("m1_audit.json")
 
 # Sidebar filters (M5)
 with st.sidebar:
-    st.markdown("## 🦉 Zippto Night Owl")
-    st.caption("midnight delivery · 00:00–04:00 IST · no cap data")
+    st.markdown("## Zippto Night Owl")
+    st.caption("Late-night delivery review (00:00–04:00 IST)")
     st.divider()
 
     cities = sorted(df_all["city"].unique().tolist())
     sel_cities = st.multiselect("City", cities, default=cities)
 
     day_parts = ["All", "Night (00–04 IST)", "Day (04–24 IST)"]
-    sel_dp = st.radio("Time Window", day_parts, index=0)
+    sel_dp = st.radio("Time window", day_parts, index=0)
 
     hour_bands = sorted(df_all["hour_band"].unique().tolist())
-    sel_bands = st.multiselect("Hour Band", hour_bands, default=hour_bands)
+    sel_bands = st.multiselect("Hour band", hour_bands, default=hour_bands)
 
-    wk_range = st.slider("Week Range (W9 = Launch Week)", min_value=1, max_value=16, value=(9, 16))
+    wk_range = st.slider("Week range (W9 = launch)", min_value=1, max_value=16, value=(9, 16))
 
     exp_opts = ["control", "free_delivery"]
-    sel_exp = st.multiselect("Experiment Group", exp_opts, default=exp_opts)
+    sel_exp = st.multiselect("Experiment group", exp_opts, default=exp_opts)
 
     margin_mode = st.radio(
-        "Contribution Margin Basis",
+        "Margin calculation",
         ["Official cost_sheet.json", "Sensitivity (net of refund 22% GM)"],
         index=0,
-        help="Official formula: 22% × (GMV − discount) + fee − rider − packaging − allocated ₹2,300/store-night.",
+        help="Official formula: 22% × (GMV − discount) + delivery fee − rider − packaging − allocated ₹2,300/store-night.",
     )
     cm_col = "contribution_margin" if margin_mode.startswith("Official") else "cm_net_of_refund_margin"
 
     st.divider()
     st.caption(
-        f"✨ Clean orders: **{len(df_all):,}**  \n"
-        f"Raw CSV rows: **{m1_meta['raw_rows']:,}**  \n"
-        f"Window: 3 Aug – 22 Nov 2026 (IST)"
+        f"Clean orders: **{len(df_all):,}**  \n"
+        f"Raw rows: **{m1_meta['raw_rows']:,}**  \n"
+        f"Period: 3 Aug – 22 Nov 2026 (IST)"
     )
 
 # Apply filters
@@ -470,32 +380,24 @@ elif sel_dp.startswith("Day"):
 
 fdf = df_all.loc[mask].copy()
 
-# Floating Hero Banner
+# Header
 st.markdown(
     """
-<div class="hero-wrap">
-    <div class="hero-pill-row">
-        <span class="live-pill"><span class="live-dot"></span>NIGHT MODE LIVE · 00–04 IST</span>
-        <span class="vibe-pill">4 CITIES · 16 WEEKS · 316,981 CLEAN ORDERS</span>
-        <span class="vibe-pill">42K USER A/B TEST</span>
-    </div>
-    <div class="hero-title">Zippto Night Owl: Midnight Economics</div>
-    <p class="hero-sub">
-        The CFO says late nights burn cash. Growth says they build a habit. We cleaned the receipts, ran the math, and settled it:
-        <b>variable margin is +₹48.71/order</b> (+₹61.99 @ ₹25 fee), but low density in <b>Gurugram &amp; Hyderabad</b> drives <b>83.8%</b> of night losses.
-        Free delivery's +36.6% hype? <b>Completely evaporated to −0.03% by Week 16.</b>
-    </p>
-    <span class="verdict-chip">⚡ VERDICT: CONDITIONAL KEEP — End ₹0 fee waiver · Consolidate GGN/HYD 4→2 hubs · Protect BLR &amp; MUM</span>
+<div class="page-eyebrow">Internal Analytics Review · 3 Aug – 22 Nov 2026 (IST)</div>
+<h1 class="page-title">Zippto Night Owl: Late-Night Delivery Review</h1>
+<p class="page-lead">Unit economics, free-delivery experiment readout, and data audit for Zippto's midnight-to-4 AM pilot across Bengaluru, Mumbai, Gurugram, and Hyderabad.</p>
+<div class="summary-strip">
+    <b>Recommendation:</b> Keep Night Owl selectively — end the ₹0 free-delivery waiver immediately (restore ₹25 fee), keep Bengaluru and Mumbai active (right-sizing Mumbai), and consolidate Gurugram and Hyderabad from 4 to 2 night hubs. Variable margin is positive (<b>+₹48.71/order</b>; +₹61.99 at ₹25), but thin store density in Gurugram and Hyderabad accounts for <b>83.8%</b> of the ₹6.32L eight-week loss.
 </div>
 """,
     unsafe_allow_html=True,
 )
 
 if len(fdf) == 0:
-    st.warning("No orders match the current sidebar filters. Please widen your selection.")
+    st.warning("No orders match the current filters. Please widen your selection in the sidebar.")
     st.stop()
 
-# Compute Dynamic KPI Metrics
+# KPI row
 n_orders = len(fdf)
 net_gmv = float(fdf["net_gmv"].sum())
 aov = float(fdf["gmv"].mean())
@@ -506,48 +408,46 @@ refund_pct = float(fdf["refund_amount"].sum() / fdf["gmv"].sum() * 100) if fdf["
 cust_counts = fdf.groupby("customer_id").size()
 repeat_rate = float((cust_counts >= 2).mean() * 100) if len(cust_counts) > 0 else 0.0
 
-cm_good_cls = "good" if cm_per_ord >= 0 else ""
-cm_sub_cls = "pos" if cm_per_ord >= 0 else "neg"
+cm_cls = "pos" if cm_per_ord >= 0 else "neg"
 ot_cls = "pos" if on_time_pct >= 75 else ""
 
-# Custom Floating Bento KPI Tiles (staggered bobbing + glow hover)
 st.markdown(
     f"""
-<div class="kpi-grid">
-    <div class="float-tile t-d1">
-        <div class="tile-kicker">📦 Orders</div>
-        <div class="tile-val">{n_orders:,}</div>
-        <div class="tile-sub">W{wk_range[0]}–W{wk_range[1]} filtered</div>
+<div class="kpi-row">
+    <div class="kpi-card">
+        <div class="kpi-label">Delivered Orders</div>
+        <div class="kpi-value">{n_orders:,}</div>
+        <div class="kpi-note">W{wk_range[0]}–W{wk_range[1]} selection</div>
     </div>
-    <div class="float-tile t-d2">
-        <div class="tile-kicker">💸 Net GMV</div>
-        <div class="tile-val">₹{net_gmv/1e6:,.2f}M</div>
-        <div class="tile-sub">after refunds</div>
+    <div class="kpi-card">
+        <div class="kpi-label">Net GMV</div>
+        <div class="kpi-value">₹{net_gmv/1e6:,.2f}M</div>
+        <div class="kpi-note">after refunds</div>
     </div>
-    <div class="float-tile t-d3">
-        <div class="tile-kicker">🛒 AOV (GMV)</div>
-        <div class="tile-val">₹{aov:,.1f}</div>
-        <div class="tile-sub">per delivered order</div>
+    <div class="kpi-card">
+        <div class="kpi-label">AOV (GMV)</div>
+        <div class="kpi-value">₹{aov:,.1f}</div>
+        <div class="kpi-note">per order</div>
     </div>
-    <div class="float-tile t-d4 {cm_good_cls}">
-        <div class="tile-kicker">⚡ CM / Order</div>
-        <div class="tile-val">₹{cm_per_ord:+.2f}</div>
-        <div class="tile-sub {cm_sub_cls}">₹{total_cm/1e5:+.2f}L total</div>
+    <div class="kpi-card">
+        <div class="kpi-label">CM / Order</div>
+        <div class="kpi-value">₹{cm_per_ord:+.2f}</div>
+        <div class="kpi-note {cm_cls}">₹{total_cm/1e5:+.2f}L total</div>
     </div>
-    <div class="float-tile t-d5">
-        <div class="tile-kicker">🔁 Repeat Rate</div>
-        <div class="tile-val">{repeat_rate:.1f}%</div>
-        <div class="tile-sub">≥2 orders in view</div>
+    <div class="kpi-card">
+        <div class="kpi-label">Repeat Rate</div>
+        <div class="kpi-value">{repeat_rate:.1f}%</div>
+        <div class="kpi-note">2+ orders in view</div>
     </div>
-    <div class="float-tile t-d6">
-        <div class="tile-kicker">🚀 On-Time %</div>
-        <div class="tile-val">{on_time_pct:.1f}%</div>
-        <div class="tile-sub {ot_cls}">vs promised SLA</div>
+    <div class="kpi-card">
+        <div class="kpi-label">On-Time %</div>
+        <div class="kpi-value">{on_time_pct:.1f}%</div>
+        <div class="kpi-note {ot_cls}">within promised SLA</div>
     </div>
-    <div class="float-tile t-d7">
-        <div class="tile-kicker">↩️ Refund Rate</div>
-        <div class="tile-val">{refund_pct:.2f}%</div>
-        <div class="tile-sub">refunded / gross</div>
+    <div class="kpi-card">
+        <div class="kpi-label">Refund Rate</div>
+        <div class="kpi-value">{refund_pct:.2f}%</div>
+        <div class="kpi-note">refunded / gross GMV</div>
     </div>
 </div>
 """,
@@ -556,13 +456,13 @@ st.markdown(
 
 # Tabs
 tab1, tab2, tab3, tab4, tab5, tab6, tab7 = st.tabs([
-    "✨ Overview",
-    "💸 Unit Economics",
-    "🧪 Experiment",
-    "📋 12 Questions",
-    "🧹 Data Quality",
-    "🔮 Spillover & Forecast",
-    "💬 Ask the Data",
+    "Overview",
+    "Unit Economics",
+    "Experiment",
+    "12 Questions",
+    "Data Quality",
+    "Spillover & Forecast",
+    "Ask the Data",
 ])
 
 # ------------------------------------------------------------------
@@ -571,21 +471,21 @@ tab1, tab2, tab3, tab4, tab5, tab6, tab7 = st.tabs([
 with tab1:
     st.markdown(
         """
-<div class="bento-row">
-    <div class="bento-card">
-        <div class="bento-tag" style="color:#CCFF00;">01 · DENSITY GAP</div>
-        <div class="bento-title">Not every city is losing equally</div>
-        <div class="bento-desc">Hyderabad (−₹52.14/ord) &amp; Gurugram (−₹50.65/ord) drive <b>83.8%</b> of night losses. Bengaluru’s <b>SBEN01</b> is already profitable (+₹0.25/ord).</div>
+<div class="notes-grid">
+    <div class="note-card">
+        <div class="note-card-head">Store density</div>
+        <div class="note-card-title">Two cities drive most losses</div>
+        <div class="note-card-body">Hyderabad (−₹52.14/ord) and Gurugram (−₹50.65/ord) run ~23 orders per store-night vs ~37 breakeven at ₹25 fee. Bengaluru's SBEN01 is already at +₹0.25/ord.</div>
     </div>
-    <div class="bento-card">
-        <div class="bento-tag" style="color:#FF4D8D;">02 · HYPE FADED</div>
-        <div class="bento-title">Free delivery was a sugar rush</div>
-        <div class="bento-desc">Lift crashed from <b>+36.6% in W9</b> to <b>−0.03% in W16</b> (p = 0.994), while draining <b>₹12.48/user</b> in variable margin.</div>
+    <div class="note-card">
+        <div class="note-card-head">Experiment decay</div>
+        <div class="note-card-title">Free delivery lift wore off</div>
+        <div class="note-card-body">Weekly lift dropped from +36.6% in Week 9 to +7.5% in Week 15 (not significant) and −0.03% in Week 16 (p = 0.994), costing ₹12.48/user in variable margin.</div>
     </div>
-    <div class="bento-card">
-        <div class="bento-tag" style="color:#22D3EE;">03 · HABIT CHECK</div>
-        <div class="bento-title">No daytime spillover detected</div>
-        <div class="bento-desc">Night owls didn’t buy more by day (exp ITT <b>+0.033 ord</b>, p = 0.275; obs DiD <b>−0.053</b>, p = 0.089). Repricing protects margin.</div>
+    <div class="note-card">
+        <div class="note-card-head">Habit hypothesis</div>
+        <div class="note-card-title">No daytime order spillover</div>
+        <div class="note-card-body">Night users did not order more during the day (experiment ITT +0.033 orders/user, p = 0.275; within-user DiD −0.053, p = 0.089).</div>
     </div>
 </div>
 """,
@@ -600,22 +500,22 @@ with tab1:
     with c1:
         fig = px.bar(
             wk_df, x="week_num", y="orders", color="day_part", barmode="stack",
-            color_discrete_map={"Day": NEON_CYAN, "Night": NEON_VIOLET},
-            labels={"week_num": "Week Number (W9 = Launch)", "orders": "Delivered Orders", "day_part": "Day Part"},
-            title="Delivered Orders by Week & Day Part",
+            color_discrete_map={"Day": SLATE_LIGHT, "Night": TEAL},
+            labels={"week_num": "Week (W9 = Launch)", "orders": "Delivered orders", "day_part": ""},
+            title="Delivered orders by week",
         )
-        st.plotly_chart(style_fig(fig, 360), width="stretch")
+        st.plotly_chart(style_fig(fig, 350), width="stretch")
 
     with c2:
         fig2 = px.line(
             wk_df, x="week_num", y="cm_per_ord", color="day_part", markers=True,
-            color_discrete_map={"Day": NEON_LIME, "Night": NEON_PINK},
-            labels={"week_num": "Week Number", "cm_per_ord": "CM / Order (₹)", "day_part": "Day Part"},
-            title="Contribution Margin per Order by Week",
+            color_discrete_map={"Day": TEAL, "Night": RED},
+            labels={"week_num": "Week", "cm_per_ord": "CM / order (₹)", "day_part": ""},
+            title="Contribution margin per order by week",
         )
-        fig2.update_traces(line=dict(width=3), marker=dict(size=8))
-        fig2.add_hline(y=0, line_dash="dash", line_color="rgba(255,255,255,0.5)")
-        st.plotly_chart(style_fig(fig2, 360), width="stretch")
+        fig2.update_traces(line=dict(width=2.5), marker=dict(size=7))
+        fig2.add_hline(y=0, line_dash="dash", line_color=MUTED, line_width=1)
+        st.plotly_chart(style_fig(fig2, 350), width="stretch")
 
     c3, c4 = st.columns(2)
     city_df = (
@@ -632,23 +532,23 @@ with tab1:
     with c3:
         fig3 = px.bar(
             city_df, x="city", y="net_gmv", color="day_part", barmode="group",
-            color_discrete_map={"Day": NEON_CYAN, "Night": NEON_VIOLET},
-            labels={"net_gmv": "Net GMV (₹)", "city": "City"},
-            title="Net GMV by City & Day Part",
+            color_discrete_map={"Day": SLATE_LIGHT, "Night": TEAL},
+            labels={"net_gmv": "Net GMV (₹)", "city": "", "day_part": ""},
+            title="Net GMV by city and day part",
         )
-        st.plotly_chart(style_fig(fig3, 340), width="stretch")
+        st.plotly_chart(style_fig(fig3, 335), width="stretch")
 
     with c4:
         fig4 = px.bar(
             city_df, x="city", y="cm_per_ord", color="day_part", barmode="group",
-            color_discrete_map={"Day": NEON_LIME, "Night": NEON_PINK},
-            labels={"cm_per_ord": "CM / Order (₹)", "city": "City"},
-            title="Contribution Margin per Order by City",
+            color_discrete_map={"Day": TEAL, "Night": RED},
+            labels={"cm_per_ord": "CM / order (₹)", "city": "", "day_part": ""},
+            title="Contribution margin per order by city",
         )
-        fig4.add_hline(y=0, line_dash="dash", line_color="rgba(255,255,255,0.5)")
-        st.plotly_chart(style_fig(fig4, 340), width="stretch")
+        fig4.add_hline(y=0, line_dash="dash", line_color=MUTED, line_width=1)
+        st.plotly_chart(style_fig(fig4, 335), width="stretch")
 
-    st.subheader("Filtered Segment Summary")
+    st.subheader("Segment summary")
     st.dataframe(
         city_df.style.format({
             "orders": "{:,.0f}", "net_gmv": "₹{:,.0f}", "aov": "₹{:,.2f}",
@@ -661,7 +561,7 @@ with tab1:
 # TAB 2: UNIT ECONOMICS & DRILL-DOWN
 # ------------------------------------------------------------------
 with tab2:
-    st.subheader("Margin Build-Up (GMV → Net Revenue → Contribution Margin)")
+    st.subheader("Margin build-up per delivered order")
     buildup = (
         fdf.groupby("day_part", as_index=False)
         .agg(
@@ -695,13 +595,13 @@ with tab2:
     with c1:
         fig_hr = px.bar(
             hr_df, x="hour_ist", y="avg_cm", color="day_part",
-            color_discrete_map={"Day": NEON_CYAN, "Night": NEON_PINK},
-            labels={"hour_ist": "Hour of Day (IST)", "avg_cm": "CM / Order (₹)"},
-            title="24-Hour Contribution Margin Curve (IST)",
+            color_discrete_map={"Day": TEAL, "Night": RED},
+            labels={"hour_ist": "Hour of day (IST)", "avg_cm": "CM / order (₹)", "day_part": ""},
+            title="Contribution margin by hour (IST)",
         )
-        fig_hr.add_hline(y=0, line_dash="dash", line_color="rgba(255,255,255,0.5)")
+        fig_hr.add_hline(y=0, line_dash="dash", line_color=MUTED, line_width=1)
         fig_hr.update_xaxes(dtick=1)
-        st.plotly_chart(style_fig(fig_hr, 360), width="stretch")
+        st.plotly_chart(style_fig(fig_hr, 350), width="stretch")
 
     with c2:
         band_df = (
@@ -712,19 +612,19 @@ with tab2:
         fig_b = px.bar(
             band_df, x="hour_band", y="total_cm",
             color=band_df["total_cm"] >= 0,
-            color_discrete_map={True: NEON_LIME, False: NEON_PINK},
-            labels={"hour_band": "Hour Band", "total_cm": "Total CM (₹)"},
-            title="Total Contribution Margin by Hour Band",
+            color_discrete_map={True: TEAL, False: RED},
+            labels={"hour_band": "", "total_cm": "Total CM (₹)"},
+            title="Total contribution margin by hour band",
         )
         fig_b.update_layout(showlegend=False)
-        st.plotly_chart(style_fig(fig_b, 360), width="stretch")
+        st.plotly_chart(style_fig(fig_b, 350), width="stretch")
 
-    st.subheader("City Breakeven Density (Post-Launch Night Operations)")
+    st.subheader("City breakeven density (post-launch night operations)")
     be_df = load_csv("m2_city_breakeven.csv")
     st.dataframe(be_df, width="stretch")
 
-    st.subheader("Interactive Drill-Down: Store-Level & Night-by-Night")
-    drill_city = st.selectbox("Drill into City", ["All"] + cities, key="drill_city")
+    st.subheader("Store-level and daily drill-down")
+    drill_city = st.selectbox("Filter city", ["All"] + cities, key="drill_city")
     ddf = fdf if drill_city == "All" else fdf[fdf["city"] == drill_city]
     store_df = (
         ddf.groupby(["store_id", "city", "store_night_enabled"], as_index=False)
@@ -750,7 +650,7 @@ with tab2:
         width="stretch",
     )
 
-    sel_store = st.selectbox("Select a Store for Daily Drill-Down", store_df["store_id"].tolist())
+    sel_store = st.selectbox("Select store for daily orders", store_df["store_id"].tolist())
     sdf = ddf[ddf["store_id"] == sel_store].groupby("order_date_ist", as_index=False).agg(
         orders=("order_id", "count"),
         net_gmv=("net_gmv", "sum"),
@@ -758,16 +658,17 @@ with tab2:
     )
     fig_s = px.bar(
         sdf, x="order_date_ist", y="orders", color="cm_per_ord",
-        color_continuous_scale=[[0.0, NEON_PINK], [0.5, NEON_VIOLET], [1.0, NEON_LIME]],
-        title=f"Daily Orders & CM/Order — Store {sel_store}",
+        color_continuous_scale=[[0.0, RED], [0.5, "#E5E7EB"], [1.0, TEAL]],
+        labels={"order_date_ist": "Date", "orders": "Orders", "cm_per_ord": "CM/ord (₹)"},
+        title=f"Daily volume and margin — store {sel_store}",
     )
-    st.plotly_chart(style_fig(fig_s, 320), width="stretch")
+    st.plotly_chart(style_fig(fig_s, 315), width="stretch")
 
 # ------------------------------------------------------------------
 # TAB 3: EXPERIMENT READOUT (M4)
 # ------------------------------------------------------------------
 with tab3:
-    st.subheader("Free Delivery (₹0) vs Control (₹25) — Randomization & Causal Readout")
+    st.subheader("Free delivery (₹0) vs control (₹25) readout")
     srm_df = load_csv("m4_srm_check.csv")
     bal_df = load_csv("m4_covariate_balance.csv")
     eff_df = load_csv("m4_experiment_effects.csv")
@@ -776,13 +677,13 @@ with tab3:
 
     c1, c2 = st.columns(2)
     with c1:
-        st.markdown("**1. Sample Ratio Mismatch (SRM) Check**")
+        st.markdown("**Sample ratio mismatch (SRM) check**")
         st.dataframe(srm_df, width="stretch")
     with c2:
-        st.markdown("**2. Pre-Launch Covariate Balance (W1–W8)**")
+        st.markdown("**Pre-launch covariate balance (W1–W8)**")
         st.dataframe(bal_df, width="stretch")
 
-    st.markdown("**3. Primary & Secondary Treatment Effects (95% Confidence Intervals)**")
+    st.markdown("**Treatment effects (95% confidence intervals)**")
     st.dataframe(
         eff_df.style.format({
             "free_delivery": "{:.4f}", "control": "{:.4f}", "abs_diff": "{:+.4f}",
@@ -803,37 +704,37 @@ with tab3:
         fig_nov.add_trace(go.Scatter(
             x=nov_df["week_num"], y=nov_df["rel_ci_low_pct"],
             mode="lines", line=dict(width=0), fill="tonexty",
-            fillcolor="rgba(168,85,247,0.22)", name="95% CI",
+            fillcolor="rgba(15,118,110,0.12)", name="95% CI",
         ))
         fig_nov.add_trace(go.Scatter(
             x=nov_df["week_num"], y=nov_df["rel_lift_pct"],
             mode="lines+markers+text", text=[f"{v:+.1f}%" for v in nov_df["rel_lift_pct"]],
-            textposition="top center", textfont=dict(color="#FFFFFF", size=11),
-            line=dict(color=NEON_LIME, width=3), marker=dict(size=9, color=NEON_PINK), name="Lift %",
+            textposition="top center", textfont=dict(color=INK, size=10),
+            line=dict(color=TEAL, width=2.5), marker=dict(size=7, color=TEAL), name="Lift %",
         ))
-        fig_nov.add_hline(y=0, line_dash="dash", line_color="rgba(255,255,255,0.5)")
+        fig_nov.add_hline(y=0, line_dash="dash", line_color=MUTED, line_width=1)
         fig_nov.update_layout(
-            title=f"Novelty Decay: Weekly Lift % (slope = {nt['slope_per_week_pct_pts']:+.2f} pp/wk, p = {nt['p_value_slope']:.3f})",
-            xaxis_title="Week Number", yaxis_title="Lift in Night Orders / User (%)",
+            title=f"Weekly lift % (slope = {nt['slope_per_week_pct_pts']:+.2f} pp/wk, p = {nt['p_value_slope']:.3f})",
+            xaxis_title="Week", yaxis_title="Lift in night orders / user (%)",
         )
-        st.plotly_chart(style_fig(fig_nov, 365), width="stretch")
+        st.plotly_chart(style_fig(fig_nov, 355), width="stretch")
 
     with c4:
         fig_hte = px.bar(
             hte_df, x="city", y="night_ord_lift_pct", color="night_cm_var_diff_inr",
-            color_continuous_scale=[[0.0, NEON_PINK], [0.5, NEON_VIOLET], [1.0, NEON_CYAN]],
-            labels={"night_ord_lift_pct": "Night Order Lift (%)", "night_cm_var_diff_inr": "Δ CM var / User (₹)"},
-            title="Heterogeneous Effects by City (Lift % vs Margin Δ)",
+            color_continuous_scale=[[0.0, RED], [1.0, AMBER]],
+            labels={"night_ord_lift_pct": "Night order lift (%)", "night_cm_var_diff_inr": "Δ CM var / user (₹)", "city": ""},
+            title="Lift % vs variable margin change by city",
         )
-        st.plotly_chart(style_fig(fig_hte, 365), width="stretch")
+        st.plotly_chart(style_fig(fig_hte, 355), width="stretch")
 
-    st.caption("Compliance audit: 100% of control night orders (13,589) paid ₹25; 100% of free_delivery night orders (15,754) paid ₹0; 100% of day orders paid ₹15.")
+    st.caption("Compliance: 100% of control night orders (13,589) paid ₹25; 100% of free_delivery night orders (15,754) paid ₹0; 100% of day orders paid ₹15.")
 
 # ------------------------------------------------------------------
 # TAB 4: THE 12 BUSINESS QUESTIONS (M3)
 # ------------------------------------------------------------------
 with tab4:
-    st.subheader("M3 — The 12 Business Questions & Executed DuckDB SQL")
+    st.subheader("The 12 business questions and DuckDB SQL")
     q_sql_text = (ROOT / "sql" / "02_twelve_questions.sql").read_text(encoding="utf-8")
     stmts = [s.strip() for s in q_sql_text.split(";") if any(l.strip() and not l.strip().startswith("--") for l in s.splitlines())]
     q_titles = [
@@ -860,46 +761,46 @@ with tab4:
 # TAB 5: DATA QUALITY (M1)
 # ------------------------------------------------------------------
 with tab5:
-    st.subheader("M1 — Data Quality Issues, Row Counts & Fixes")
+    st.subheader("Data quality issues, counts, and fixes")
     st.dataframe(load_csv("m1_data_quality_summary.csv"), width="stretch")
     c1, c2 = st.columns(2)
     with c1:
         wf = load_csv("m1_cleaning_waterfall.csv")
-        fig_wf = px.bar(wf, x="stage", y="rows", text="rows", title="Cleaning Waterfall (340,249 → 316,981)")
+        fig_wf = px.bar(wf, x="stage", y="rows", text="rows", title="Cleaning waterfall (340,249 → 316,981)")
         fig_wf.update_traces(
             texttemplate="%{text:,}", textposition="outside",
-            marker=dict(color=[NEON_VIOLET, NEON_CYAN, NEON_AMBER, NEON_PINK, NEON_LIME]),
+            marker=dict(color=[SLATE_LIGHT, SLATE, AMBER, RED, TEAL]),
         )
         fig_wf.update_yaxes(range=[290000, 355000])
-        st.plotly_chart(style_fig(fig_wf, 360), width="stretch")
+        st.plotly_chart(style_fig(fig_wf, 350), width="stretch")
     with c2:
         cv = load_csv("m1_city_variants.csv")
-        st.markdown("**City Spelling Normalization (13 Raw Variants → 4 Canonical Cities)**")
+        st.markdown("**City spelling normalization (13 variants → 4 cities)**")
         st.dataframe(cv, width="stretch")
 
-    st.warning(
-        f"**Two Hidden Traps Caught:**  \n"
-        f"1. **Cross-source duplicates:** Exact row dedup removes only **{m1_meta['exact_dups']:,}** rows, missing **{m1_meta['diff_dups_caught']:,}** duplicate `order_id`s whose copies differed by raw city spelling or UTC/IST timestamp format.  \n"
-        f"2. **Refund +6h timestamp trap:** Every refund row is stamped exactly 6 hours after its parent order, flipping **{m1_meta['refund_night_day_flips']:,}** refunds between day and night (and **{m1_meta['refund_launch_boundary_flips']}** across launch date) if you don't join on `order_id`."
+    st.info(
+        f"**Two key caveats caught during profiling:**  \n"
+        f"1. Exact row deduplication removes only **{m1_meta['exact_dups']:,}** rows, missing **{m1_meta['diff_dups_caught']:,}** duplicate `order_id`s whose copies differed by raw city spelling or UTC/IST timestamp format.  \n"
+        f"2. Every refund row is stamped exactly 6 hours after its parent order, flipping **{m1_meta['refund_night_day_flips']:,}** refunds between day and night (and **{m1_meta['refund_launch_boundary_flips']}** across the launch date) unless joined by `order_id`."
     )
 
 # ------------------------------------------------------------------
 # TAB 6: BONUS — SPILLOVER & FORECAST
 # ------------------------------------------------------------------
 with tab6:
-    st.subheader("Bonus A — Do Night Users Order More During the Day Too?")
+    st.subheader("Do night users order more during the day?")
     tiers = load_csv("bonus_spillover_tiers.csv")
     sp = summary_meta["spillover_summary"]
     b1, b2, b3 = st.columns(3)
-    b1.metric("Pre-launch Day Orders (Night vs Non)", f"{sp['night_user_pre_day_ord']:.2f} vs {sp['non_night_user_pre_day_ord']:.2f}", "Selection check")
-    b2.metric("Obs DiD (Night vs Non, Day Orders)", f"{sp['did_diff_test']['diff']:+.3f}", f"p = {sp['did_diff_test']['p_value']:.3g}")
-    b3.metric("Causal Exp DiD (Free Deliv vs Ctrl)", f"{sp['exp_day_did']['diff']:+.3f}", f"p = {sp['exp_day_did']['p_value']:.3g}")
+    b1.metric("Pre-launch day orders (night vs non)", f"{sp['night_user_pre_day_ord']:.2f} vs {sp['non_night_user_pre_day_ord']:.2f}", "Selection check")
+    b2.metric("Obs DiD (night vs non, day orders)", f"{sp['did_diff_test']['diff']:+.3f}", f"p = {sp['did_diff_test']['p_value']:.3g}")
+    b3.metric("Exp DiD (free deliv vs control)", f"{sp['exp_day_did']['diff']:+.3f}", f"p = {sp['exp_day_did']['p_value']:.3g}")
     st.dataframe(tiers, width="stretch")
 
-    st.subheader("Bonus B — 4-Week Night Demand Forecast (Weeks 17–20)")
+    st.subheader("4-week night demand forecast (Weeks 17–20)")
     fc_df = load_csv("bonus_forecast_daily.csv")
     fc_df["ds"] = pd.to_datetime(fc_df["ds"])
-    fc_city = st.selectbox("Select City for Forecast", ["All Cities", "Bengaluru", "Mumbai", "Gurugram", "Hyderabad"])
+    fc_city = st.selectbox("Select city", ["All Cities", "Bengaluru", "Mumbai", "Gurugram", "Hyderabad"])
     if fc_city == "All Cities":
         fplot = fc_df.groupby(["ds", "is_forecast"], as_index=False)[["forecast", "pi_low_95", "pi_high_95"]].sum()
     else:
@@ -907,27 +808,27 @@ with tab6:
     hist_f = fplot[~fplot["is_forecast"]].sort_values("ds")
     fut_f = fplot[fplot["is_forecast"]].sort_values("ds")
     fig_fc = go.Figure()
-    fig_fc.add_trace(go.Scatter(x=hist_f["ds"], y=hist_f["forecast"], mode="lines", name="Actual (W9–W16)", line=dict(color=NEON_CYAN, width=2.5)))
+    fig_fc.add_trace(go.Scatter(x=hist_f["ds"], y=hist_f["forecast"], mode="lines", name="Actual (W9–W16)", line=dict(color=INK, width=2)))
     fig_fc.add_trace(go.Scatter(x=fut_f["ds"], y=fut_f["pi_high_95"], mode="lines", line=dict(width=0), showlegend=False))
-    fig_fc.add_trace(go.Scatter(x=fut_f["ds"], y=fut_f["pi_low_95"], mode="lines", line=dict(width=0), fill="tonexty", fillcolor="rgba(168,85,247,0.22)", name="95% Prediction Interval"))
-    fig_fc.add_trace(go.Scatter(x=fut_f["ds"], y=fut_f["forecast"], mode="lines", name="Forecast (W17–W20)", line=dict(color=NEON_LIME, width=2.6, dash="dash")))
-    fig_fc.update_layout(title=f"Daily Night Orders Forecast — {fc_city}")
-    st.plotly_chart(style_fig(fig_fc, 365), width="stretch")
+    fig_fc.add_trace(go.Scatter(x=fut_f["ds"], y=fut_f["pi_low_95"], mode="lines", line=dict(width=0), fill="tonexty", fillcolor="rgba(15,118,110,0.13)", name="95% PI"))
+    fig_fc.add_trace(go.Scatter(x=fut_f["ds"], y=fut_f["forecast"], mode="lines", name="Forecast (W17–W20)", line=dict(color=TEAL, width=2.2, dash="dash")))
+    fig_fc.update_layout(title=f"Daily night orders forecast — {fc_city}")
+    st.plotly_chart(style_fig(fig_fc, 355), width="stretch")
 
     c1, c2 = st.columns(2)
     with c1:
-        st.markdown("**Backtest Accuracy (Train W9–W14 → Test W15–W16)**")
+        st.markdown("**Backtest accuracy (train W9–W14, test W15–W16)**")
         st.dataframe(load_csv("bonus_forecast_backtest.csv"), width="stretch")
     with c2:
-        st.markdown("**Weekly Projected Volume (W17–W20)**")
+        st.markdown("**Weekly forecast (W17–W20)**")
         st.dataframe(load_csv("bonus_forecast_weekly.csv"), width="stretch")
 
 # ------------------------------------------------------------------
 # TAB 7: BONUS — ASK THE DATA CHAT
 # ------------------------------------------------------------------
 with tab7:
-    st.subheader("💬 Ask the Data (Live DuckDB Chat · Zero API Key)")
-    st.caption("Click a vibe chip below, type a natural-language question, or drop a read-only `SELECT` / `WITH` SQL query.")
+    st.subheader("Ask the data")
+    st.caption("Ask a question in plain English, click a sample prompt, or run a read-only `SELECT` / `WITH` DuckDB query.")
 
     chip_cols = st.columns(3)
     clicked_q = None
@@ -952,5 +853,5 @@ with tab7:
             if len(res_df) > 0:
                 st.dataframe(res_df, width="stretch")
             if sql_exec:
-                with st.expander("View executed DuckDB SQL"):
+                with st.expander("View SQL"):
                     st.code(sql_exec, language="sql")
