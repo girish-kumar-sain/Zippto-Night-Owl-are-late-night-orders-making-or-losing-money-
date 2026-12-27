@@ -1,0 +1,7 @@
+covariate,free_delivery_mean,control_mean,diff,smd,p_value,balanced
+Tenure at launch (days),253.6172,256.5688,-2.9516,-0.0255,0.0088,False
+Pre-launch orders (W1–W8),3.4076,3.4141,-0.0065,-0.0021,0.8257,True
+Pre-launch GMV (INR),1961.7794,1972.9106,-11.1312,-0.0061,0.5337,True
+Pre-launch discount (INR),40.2372,40.5344,-0.2972,-0.005,0.6093,True
+Pre-launch contribution margin (INR),331.3982,333.5692,-2.171,-0.0068,0.4845,True
+Pre-launch promo orders,0.6129,0.6176,-0.0046,-0.0052,0.5944,True

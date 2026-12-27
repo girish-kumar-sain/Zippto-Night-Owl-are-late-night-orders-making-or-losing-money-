@@ -1,0 +1,3 @@
+day_part,promised_min,avg_delivered_min,on_time_orders,total_orders,on_time_pct
+Day,10.0,9.12,96136.0,144383,66.584
+Night,15.0,12.51,23566.0,29343,80.3122

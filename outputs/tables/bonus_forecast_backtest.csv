@@ -1,0 +1,5 @@
+city,train_days,test_days,daily_mae,daily_rmse,daily_mape_pct,two_week_total_err_pct,trend_orders_per_week
+Bengaluru,42,14,12.94,14.93,7.5,4.37,-4.74
+Mumbai,42,14,17.5,21.13,10.96,5.46,-2.74
+Gurugram,42,14,6.4,8.13,7.11,0.6,-0.55
+Hyderabad,42,14,5.94,7.4,6.74,3.01,-2.01

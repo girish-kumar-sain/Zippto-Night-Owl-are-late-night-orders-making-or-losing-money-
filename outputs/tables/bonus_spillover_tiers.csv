@@ -1,0 +1,5 @@
+night_tier,users,avg_pre_day_orders,avg_post_day_orders,avg_change_day_orders,pct_change_day_orders,avg_pre_day_gmv,avg_post_day_gmv,avg_change_day_gmv
+0 Night Orders,33032,3.3991,3.4373,0.0382,1.12,1960.87,1978.02,17.15
+1 Night Order,1281,3.3396,3.4254,0.0859,2.57,1929.82,1966.82,37.0
+2-3 Night Orders,4116,3.4791,3.4478,-0.0313,-0.9,2004.02,1978.94,-25.08
+4+ Night Orders,3571,3.466,3.4341,-0.0319,-0.92,1998.14,1977.27,-20.87

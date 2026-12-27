@@ -1,0 +1,4 @@
+metric,diff,cluster_se,ci_low,ci_high,p_value
+Night AOV (INR),0.9932,2.6531,-4.2067,6.1932,0.7081328619960614
+Night CM pre-store (INR),-24.7269,0.5823,-25.8681,-23.5857,0.0
+Night CM total (INR),-24.5987,0.8014,-26.1694,-23.028,6.641666397259403e-207

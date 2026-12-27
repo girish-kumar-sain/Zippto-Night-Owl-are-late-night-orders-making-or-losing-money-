@@ -1,0 +1,6 @@
+stage,rows,delta,note
+1. Raw rows in orders.csv,340249,0,"16 weeks, 2026-08-03 to 2026-11-23 IST"
+2. Deduplicate on order_id (after IST & city normalization),336547,-3702,"1,133 exact dups + 2,569 cross-source/city-variant dups"
+"3. Remove QA/test orders (is_test = True, C_TEST_QA)",335647,-900,917 raw test rows (17 were also duplicates)
+4. Separate REFUNDED negative rows (joined back by order_id),325642,-10005,"10,128 raw refund rows; 10,005 unique; 100% matched parent DELIVERED order"
+5. Exclude CANCELLED orders,316981,-8661,"Delivered orders retained for revenue, SLA, margin & experiment analysis"

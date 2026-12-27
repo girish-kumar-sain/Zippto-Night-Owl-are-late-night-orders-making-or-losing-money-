@@ -1,0 +1,9 @@
+issue,raw_rows_affected,after_clean_affected,fix
+Duplicate order rows (exact + cross-system/spelling),3702,0,"Normalize IST & city first, then dedup on order_id (keep app / canonical city). Note: exact dedup alone misses 2,569 rows."
+Mixed UTC & IST timestamps (source_system = legacy_pos),102224,0,"Add +05:30 to legacy_pos ('Z') timestamps. Prevents 17,335 day/night misclassifications (7,353 UTC-night actually IST-day, 9,982 UTC-day actually IST-night)."
+Inconsistent city spellings (13 variants -> 4 cities),102359,0,"TRIM + LOWER map (Bombay/mumbai->Mumbai, Bangalore/BLR/bengaluru ->Bengaluru, Gurgaon/gurugram->Gurugram, Hyd/hyderabad ->Hyderabad). 0 mismatches vs stores.csv."
+"Internal QA test orders (is_test = True, C_TEST_QA, ₹1 GMV)",917,0,Filter is_test = False (900 unique test orders removed after dedup).
+Refunds as separate negative-GMV rows (+6h timestamp),10128,0,"Strip '-R' suffix & join 10,005 unique refunds to parent DELIVERED order. Avoids 4,303 night/day flips and 33 launch-boundary flips."
+Cancelled orders (no delivered_minutes),8793,0,"Excluded 8,661 unique cancelled orders from delivered-order metrics (tracked separately in DQ)."
+Null promo_code on non-promo orders,280899,0,Coalesced to 'NONE' for reporting; expected for organic orders.
+Post-cutoff tail date (2026-11-23 00:00–05:03 IST),36,0,All 36 events are +6h refund timestamps from Nov 22 evening orders; 0 orders placed. Operating window = 56 exact nights (Sep 28–Nov 22).

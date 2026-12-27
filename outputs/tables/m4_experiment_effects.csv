@@ -1,0 +1,21 @@
+metric,level,free_delivery,control,abs_diff,rel_lift_pct,ci_95_low,ci_95_high,stat,p_value,significant_5pct
+Night conversion (% users ≥1 order),User-level (ITT),0.2153,0.2118,0.0035,1.67,-0.0043,0.0114,0.883,0.3772794577213896,False
+Night repeat (% users ≥2 orders),User-level (ITT),0.1897,0.1763,0.0134,7.59,0.006,0.0208,3.548,0.00038887852789382116,True
+Night orders per assigned user,User-level (ITT),0.7467,0.6501,0.0966,14.85,0.067,0.1262,6.391,1.6609750493178335e-10,True
+Night orders per assigned user (CUPED),User-level (CUPED),0.7467,0.6501,0.0966,14.86,0.067,0.1262,6.393,1.6391025435463005e-10,True
+Night orders per night-ordering user,Conditional (ordering users),3.4685,3.0703,0.3982,12.97,0.3291,0.4674,11.296,2.17114614430823e-29,True
+Night repeat rate among night users,Conditional (ordering users),0.8811,0.8326,0.0485,5.83,0.0341,0.063,6.566,5.153588666928499e-11,True
+Night GMV per assigned user (INR),User-level (ITT),355.0855,308.5141,46.5714,15.1,32.0306,61.1122,6.278,3.4732845146969776e-10,True
+Night AOV / GMV per order (INR),Order-level*,475.5359,474.5427,0.9932,0.21,-4.1892,6.1756,0.376,0.7071809123366546,False
+Night net revenue per order (INR),Order-level*,102.2584,126.9853,-24.7269,-19.47,-25.8627,-23.5911,-42.671,0.0,True
+Night CM (pre-store) per order (INR),Order-level*,37.2584,61.9853,-24.7269,-39.89,-25.8627,-23.5911,-42.671,0.0,True
+Night CM (total) per order (INR),Order-level*,-32.9137,-8.3149,-24.5987,295.84,-25.8884,-23.3091,-37.386,9.307166993739612e-299,True
+Night CM (pre-store) per assigned user (INR),User-level (ITT),27.8211,40.2984,-12.4774,-30.96,-14.1554,-10.7993,-14.574,5.502783936402812e-48,True
+Night CM (total) per assigned user (INR),User-level (ITT),-24.5768,-5.4058,-19.1711,354.64,-20.5,-17.8421,-28.275,4.880992627371461e-174,True
+Day orders per assigned user (W9–W16),User-level (ITT spillover),3.4539,3.4213,0.0326,0.95,-0.026,0.0912,1.091,0.2751700305902763,False
+Day orders DiD (Post − Pre) per user,User-level (DiD spillover),0.0464,0.0072,0.0392,545.94,-0.0109,0.0893,1.533,0.12516505201197392,False
+Day CM per assigned user (W9–W16),User-level (ITT spillover),336.5496,331.5372,5.0124,1.51,-1.0687,11.0934,1.616,0.10619852061642612,False
+TOTAL orders per assigned user (Day+Night),User-level (ITT),4.2006,4.0714,0.1292,3.17,0.0635,0.1949,3.856,0.00011548372926808859,True
+TOTAL CM (pre-store) per assigned user (INR),User-level (ITT),364.3706,371.8357,-7.465,-2.01,-13.7721,-1.158,-2.32,0.020352544308028533,True
+TOTAL CM (incl. store cost) per assigned user (INR),User-level (ITT),311.9727,326.1314,-14.1587,-4.34,-20.3886,-7.9288,-4.455,8.427710265104466e-06,True
+"TOTAL CM DiD (Post − Pre, var) per user (INR)",User-level (DiD),32.9724,38.2664,-5.294,-13.83,-11.271,0.6829,-1.736,0.0825597454745488,False
