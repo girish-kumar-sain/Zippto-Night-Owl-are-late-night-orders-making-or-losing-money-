@@ -40,21 +40,21 @@ GRID = "#F1EFF7"
 BORDER = "#E4E1EE"
 
 
-def style_fig(fig: go.Figure, height: int = 352) -> go.Figure:
+def style_fig(fig: go.Figure, height: int = 358) -> go.Figure:
     fig.update_layout(
         template="plotly_white",
         height=height,
         paper_bgcolor="#FFFFFF",
         plot_bgcolor="#FFFFFF",
         font=dict(family="Plus Jakarta Sans, Inter, sans-serif", color=INK, size=12),
-        title_font=dict(size=14.5, color=INK, family="Plus Jakarta Sans, Inter, sans-serif"),
-        margin=dict(l=16, r=16, t=50, b=24),
+        title=dict(font=dict(size=13.5, color=INK, family="Plus Jakarta Sans, Inter, sans-serif"), x=0.02, y=0.96),
+        margin=dict(l=16, r=16, t=46, b=56),
         legend=dict(
             orientation="h",
-            yanchor="bottom",
-            y=1.02,
-            xanchor="right",
-            x=1,
+            yanchor="top",
+            y=-0.20,
+            xanchor="center",
+            x=0.5,
             bgcolor="rgba(255,255,255,0)",
             font=dict(size=11, color=MUTED),
         ),
@@ -205,12 +205,13 @@ span[data-baseweb="tag"] {
 }
 .kpi-num {
     font-family: 'Plus Jakarta Sans', sans-serif;
-    font-size: 1.38rem;
+    font-size: clamp(1.02rem, 1.32vw, 1.34rem);
     font-weight: 800;
     color: #18181B;
     letter-spacing: -0.025em;
     font-variant-numeric: tabular-nums;
-    line-height: 1.15;
+    white-space: nowrap;
+    line-height: 1.18;
 }
 .kpi-sub {
     margin-top: 5px;
@@ -603,7 +604,7 @@ with tab1:
             city_df, x="city", y="cm_per_ord", color="day_part", barmode="group",
             color_discrete_map={"Day": TEAL, "Night": CORAL},
             labels={"cm_per_ord": "CM / order (₹)", "city": "", "day_part": ""},
-            title="Contribution margin per order by city",
+            title="CM per order by city",
         )
         fig4.add_hline(y=0, line_dash="dash", line_color=MUTED, line_width=1)
         st.plotly_chart(style_fig(fig4, 338), width="stretch")
